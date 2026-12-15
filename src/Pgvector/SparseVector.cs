@@ -84,7 +84,10 @@ public class SparseVector
     public SparseVector(string s)
     {
         var parts = s.Split(['/'], 2);
-        var elements = parts[0].Substring(1, parts[0].Length - 2).Split(',');
+        if (parts.Length != 2 || parts[0].Length < 2 || parts[0][0] != '{' || parts[0][parts[0].Length - 1] != '}')
+            throw new ArgumentException("malformed sparsevec literal");
+
+        var elements = parts[0].Length == 2 ? [] : parts[0].Substring(1, parts[0].Length - 2).Split(',');
         var nnz = elements.Length;
         var indices = new int[nnz];
         var values = new float[nnz];
@@ -92,6 +95,9 @@ public class SparseVector
         for (int i = 0; i < nnz; i++)
         {
             var ep = elements[i].Split([':'], 2);
+            if (ep.Length != 2)
+                throw new ArgumentException("malformed sparsevec literal");
+
             indices[i] = Int32.Parse(ep[0], CultureInfo.InvariantCulture) - 1;
             values[i] = float.Parse(ep[1], CultureInfo.InvariantCulture);
         }

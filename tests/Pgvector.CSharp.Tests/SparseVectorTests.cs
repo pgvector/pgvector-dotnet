@@ -16,6 +16,34 @@ public class SparseVectorTests
     }
 
     [Fact]
+    public void StringConstructorZeroElements()
+    {
+        var v = new SparseVector("{}/6");
+        Assert.Equal("{}/6", v.ToString());
+    }
+
+    [Fact]
+    public void StringConstructorEmptyString()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(""));
+        Assert.Equal("malformed sparsevec literal", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorNegativeIndex()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{-1:0}/1"));
+        Assert.Equal("index out of bounds", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorNegativeDimensions()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{}/-1"));
+        Assert.Equal("negative dimensions", exception.Message);
+    }
+
+    [Fact]
     public void ArrayConstructor()
     {
         var v = new SparseVector(new float[] { 1, 0, 2, 0, 3, 0 });
