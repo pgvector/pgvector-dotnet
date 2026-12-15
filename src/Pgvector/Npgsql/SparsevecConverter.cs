@@ -52,7 +52,7 @@ public class SparsevecConverter : PgStreamingConverter<SparseVector>
         for (var i = 0; i < nnz; i++)
         {
             if (reader.ShouldBuffer(sizeof(int)))
-                await reader.BufferAsync(sizeof(int), cancellationToken).ConfigureAwait(false); ;
+                await reader.BufferAsync(sizeof(int), cancellationToken).ConfigureAwait(false);
             indices[i] = reader.ReadInt32();
         }
 
