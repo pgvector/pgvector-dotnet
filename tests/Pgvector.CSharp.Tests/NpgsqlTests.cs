@@ -134,7 +134,7 @@ public class NpgsqlTests
         {
             var embedding = new Vector(new float[65536]);
             cmd.Parameters.AddWithValue(embedding);
-            var exception = await Assert.ThrowsAsync<System.OverflowException>(() => cmd.ExecuteReaderAsync());
+            var exception = await Assert.ThrowsAsync<OverflowException>(() => cmd.ExecuteReaderAsync());
             Assert.Equal("Value was either too large or too small for a UInt16.", exception.Message);
         }
     }

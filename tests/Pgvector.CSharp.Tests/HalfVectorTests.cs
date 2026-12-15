@@ -33,6 +33,20 @@ public class HalfVectorTests
     }
 
     [Fact]
+    public void StringConstructorNonNumber()
+    {
+        var exception = Assert.Throws<FormatException>(() => new HalfVector("[a]"));
+        Assert.Equal("The input string 'a' was not in a correct format.", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorLargeNumber()
+    {
+        var v = new HalfVector("[65520]");
+        Assert.Equal("[Infinity]", v.ToString());
+    }
+
+    [Fact]
     public void ArrayConstructor()
     {
         var v = new HalfVector(new Half[] { (Half)1, (Half)2, (Half)3 });

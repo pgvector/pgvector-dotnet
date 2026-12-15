@@ -33,6 +33,20 @@ public class VectorTests
     }
 
     [Fact]
+    public void StringConstructorNonNumber()
+    {
+        var exception = Assert.Throws<FormatException>(() => new Vector("[a]"));
+        Assert.Equal("The input string 'a' was not in a correct format.", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorLargeNumber()
+    {
+        var v = new Vector("[4e38]");
+        Assert.Equal("[Infinity]", v.ToString());
+    }
+
+    [Fact]
     public void ArrayConstructor()
     {
         var v = new Vector(new float[] { 1, 2, 3 });
