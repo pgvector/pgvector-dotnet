@@ -33,6 +33,13 @@ public class HalfVectorTests
     }
 
     [Fact]
+    public void StringConstructorNoNumber()
+    {
+        var exception = Assert.Throws<FormatException>(() => new HalfVector("[,]"));
+        Assert.Equal("The input string '' was not in a correct format.", exception.Message);
+    }
+
+    [Fact]
     public void StringConstructorNonNumber()
     {
         var exception = Assert.Throws<FormatException>(() => new HalfVector("[a]"));
