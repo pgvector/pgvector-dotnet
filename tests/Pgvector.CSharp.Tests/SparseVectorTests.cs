@@ -44,7 +44,7 @@ public class SparseVectorTests
     public void DictionaryConstructorNegativeIndex()
     {
         var dictionary = new Dictionary<int, float>();
-        dictionary.Add(-1, 1);
+        dictionary.Add(-1, 0);
         var exception = Assert.Throws<ArgumentException>(() => new SparseVector(dictionary, 1));
         Assert.Equal("index out of bounds", exception.Message);
     }

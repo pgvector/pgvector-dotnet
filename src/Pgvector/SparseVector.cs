@@ -19,7 +19,7 @@ public class SparseVector
         Dimensions = dimensions;
         Indices = indices;
         Values = values;
-        Validate(true);
+        Validate();
     }
 
     public SparseVector(ReadOnlyMemory<float> v)
@@ -51,6 +51,9 @@ public class SparseVector
 
     public SparseVector(IDictionary<int, float> dictionary, int dimensions)
     {
+        if (dimensions < 0)
+            throw new ArgumentException("negative dimensions");
+
         var count = 0;
         var capacity = dictionary.Count;
         var indices = new int[capacity];
@@ -58,9 +61,14 @@ public class SparseVector
 
         foreach (var e in dictionary)
         {
+            var index = e.Key;
+
+            if (index < 0 || index >= dimensions)
+                throw new ArgumentException("index out of bounds");
+
             if (e.Value != 0)
             {
-                indices[count] = e.Key;
+                indices[count] = index;
                 values[count] = e.Value;
                 count++;
             }
@@ -71,7 +79,6 @@ public class SparseVector
         Dimensions = dimensions;
         Indices = new ReadOnlyMemory<int>(indices, 0, count);
         Values = new ReadOnlyMemory<float>(values, 0, count);
-        Validate(false);
     }
 
     public SparseVector(string s)
@@ -92,7 +99,7 @@ public class SparseVector
         Dimensions = Int32.Parse(parts[1], CultureInfo.InvariantCulture);
         Indices = indices;
         Values = values;
-        Validate(true);
+        Validate();
     }
 
     public override string ToString()
@@ -141,7 +148,7 @@ public class SparseVector
         return hashCode.ToHashCode();
     }
 
-    private void Validate(bool all)
+    private void Validate()
     {
         if (Dimensions < 0)
             throw new ArgumentException("negative dimensions");
@@ -153,25 +160,22 @@ public class SparseVector
                 throw new ArgumentException("index out of bounds");
         }
 
-        if (all)
+        for (var i = 0; i < indices.Length - 1; i++)
         {
-            for (var i = 0; i < indices.Length - 1; i++)
+            if (indices[i] >= indices[i + 1])
             {
-                if (indices[i] >= indices[i + 1])
-                {
-                    if (indices[i] == indices[i + 1])
-                        throw new ArgumentException("duplicate index");
-                    else
-                        throw new ArgumentException("index out of order");
-                }
+                if (indices[i] == indices[i + 1])
+                    throw new ArgumentException("duplicate index");
+                else
+                    throw new ArgumentException("index out of order");
             }
+        }
 
-            var values = Values.Span;
-            for (var i = 0; i < values.Length; i++)
-            {
-                if (values[i] == 0)
-                    throw new ArgumentException("zero value");
-            }
+        var values = Values.Span;
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (values[i] == 0)
+                throw new ArgumentException("zero value");
         }
     }
 }
