@@ -12,6 +12,20 @@ public class HalfVectorTests
     }
 
     [Fact]
+    public void StringConstructorOpenBracket()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new HalfVector("{1]"));
+        Assert.Equal("malformed halfvec literal", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorCloseBracket()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new HalfVector("[1}"));
+        Assert.Equal("malformed halfvec literal", exception.Message);
+    }
+
+    [Fact]
     public void ArrayConstructor()
     {
         var v = new HalfVector(new Half[] { (Half)1, (Half)2, (Half)3 });

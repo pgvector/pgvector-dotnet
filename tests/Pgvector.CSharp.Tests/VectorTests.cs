@@ -12,6 +12,20 @@ public class VectorTests
     }
 
     [Fact]
+    public void StringConstructorOpenBracket()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new Vector("{1]"));
+        Assert.Equal("malformed vector literal", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorCloseBracket()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new Vector("[1}"));
+        Assert.Equal("malformed vector literal", exception.Message);
+    }
+
+    [Fact]
     public void ArrayConstructor()
     {
         var v = new Vector(new float[] { 1, 2, 3 });
