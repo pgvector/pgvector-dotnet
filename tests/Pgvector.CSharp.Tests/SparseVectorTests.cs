@@ -30,9 +30,16 @@ public class SparseVectorTests
     }
 
     [Fact]
-    public void StringConstructorNegativeIndex()
+    public void StringConstructorLowIndex()
     {
-        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{-1:0}/1"));
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{0:0}/1"));
+        Assert.Equal("index out of bounds", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorHighIndex()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{2:0}/1"));
         Assert.Equal("index out of bounds", exception.Message);
     }
 
@@ -90,10 +97,19 @@ public class SparseVectorTests
     }
 
     [Fact]
-    public void DictionaryConstructorNegativeIndex()
+    public void DictionaryConstructorLowIndex()
     {
         var dictionary = new Dictionary<int, float>();
         dictionary.Add(-1, 0);
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(dictionary, 1));
+        Assert.Equal("index out of bounds", exception.Message);
+    }
+
+    [Fact]
+    public void DictionaryConstructorHighIndex()
+    {
+        var dictionary = new Dictionary<int, float>();
+        dictionary.Add(2, 0);
         var exception = Assert.Throws<ArgumentException>(() => new SparseVector(dictionary, 1));
         Assert.Equal("index out of bounds", exception.Message);
     }
