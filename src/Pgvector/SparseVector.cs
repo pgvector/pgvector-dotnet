@@ -11,19 +11,15 @@ public class SparseVector
     public ReadOnlyMemory<int> Indices { get; }
     public ReadOnlyMemory<float> Values { get; }
 
-    // caller must ensure:
-    // 1. indices are sorted, unique, >= 0, and < dimensions
-    // 2. values does not contain zeros
     public SparseVector(int dimensions, ReadOnlyMemory<int> indices, ReadOnlyMemory<float> values)
     {
         if (indices.Length != values.Length)
-        {
             throw new ArgumentException("indices and values must be the same length");
-        }
 
         Dimensions = dimensions;
         Indices = indices;
         Values = values;
+        Validate(true);
     }
 
     public SparseVector(ReadOnlyMemory<float> v)
@@ -75,6 +71,7 @@ public class SparseVector
         Dimensions = dimensions;
         Indices = new ReadOnlyMemory<int>(indices, 0, count);
         Values = new ReadOnlyMemory<float>(values, 0, count);
+        Validate(false);
     }
 
     public SparseVector(string s)
@@ -95,6 +92,7 @@ public class SparseVector
         Dimensions = Int32.Parse(parts[1], CultureInfo.InvariantCulture);
         Indices = indices;
         Values = values;
+        Validate(true);
     }
 
     public override string ToString()
@@ -141,5 +139,39 @@ public class SparseVector
             hashCode.Add(values[i]);
 
         return hashCode.ToHashCode();
+    }
+
+    private void Validate(bool all)
+    {
+        if (Dimensions < 0)
+            throw new ArgumentException("negative dimensions");
+
+        var indices = Indices.Span;
+        for (var i = 0; i < indices.Length; i++)
+        {
+            if (indices[i] < 0 || indices[i] >= Dimensions)
+                throw new ArgumentException("index out of bounds");
+        }
+
+        if (all)
+        {
+            for (var i = 0; i < indices.Length - 1; i++)
+            {
+                if (indices[i] >= indices[i + 1])
+                {
+                    if (indices[i] == indices[i + 1])
+                        throw new ArgumentException("duplicate index");
+                    else
+                        throw new ArgumentException("index out of order");
+                }
+            }
+
+            var values = Values.Span;
+            for (var i = 0; i < values.Length; i++)
+            {
+                if (values[i] == 0)
+                    throw new ArgumentException("zero value");
+            }
+        }
     }
 }

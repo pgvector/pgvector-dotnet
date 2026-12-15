@@ -1,3 +1,7 @@
+## 0.4.0 (unreleased)
+
+- Improved validation for `SparseVector`
+
 ## 0.3.2 (2025-05-20)
 
 - Reduced allocations
