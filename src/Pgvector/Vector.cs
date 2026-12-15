@@ -16,7 +16,7 @@ public class Vector : IEquatable<Vector>
         if (s.Length < 2 || s[0] != '[' || s[s.Length - 1] != ']')
             throw new ArgumentException("malformed vector literal");
 
-        Memory = Array.ConvertAll(s.Substring(1, s.Length - 2).Split(','), v => float.Parse(v, CultureInfo.InvariantCulture));
+        Memory = s.Length == 2 ? [] : Array.ConvertAll(s.Substring(1, s.Length - 2).Split(','), v => float.Parse(v, CultureInfo.InvariantCulture));
     }
 
     public override string ToString()

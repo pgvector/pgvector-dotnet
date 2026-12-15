@@ -12,6 +12,13 @@ public class HalfVectorTests
     }
 
     [Fact]
+    public void StringConstructorZeroDimensions()
+    {
+        var v = new HalfVector("[]");
+        Assert.Equal("[]", v.ToString());
+    }
+
+    [Fact]
     public void StringConstructorOpenBracket()
     {
         var exception = Assert.Throws<ArgumentException>(() => new HalfVector("{1]"));
