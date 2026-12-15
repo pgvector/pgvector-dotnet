@@ -37,6 +37,27 @@ public class SparseVectorTests
     }
 
     [Fact]
+    public void StringConstructorOutOfOrderIndex()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{2:1,1:1}/2"));
+        Assert.Equal("index out of order", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorDuplicateIndex()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{1:1,1:1}/1"));
+        Assert.Equal("duplicate index", exception.Message);
+    }
+
+    [Fact]
+    public void StringConstructorZeroValue()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{1:0}/1"));
+        Assert.Equal("zero value", exception.Message);
+    }
+
+    [Fact]
     public void StringConstructorNegativeDimensions()
     {
         var exception = Assert.Throws<ArgumentException>(() => new SparseVector("{}/-1"));
@@ -83,6 +104,55 @@ public class SparseVectorTests
         var dictionary = new Dictionary<int, float>();
         var exception = Assert.Throws<ArgumentException>(() => new SparseVector(dictionary, -1));
         Assert.Equal("negative dimensions", exception.Message);
+    }
+
+    [Fact]
+    public void PartsConstructor()
+    {
+        var v = new SparseVector(6, new int[] { 0, 2, 4 }, new float[] { 1, 2, 3 });
+        Assert.Equal(new float[] { 1, 0, 2, 0, 3, 0 }, v.ToArray());
+    }
+
+    [Fact]
+    public void PartsConstructorNegativeIndex()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(0, new int[] { -1 }, new float[] { 1 }));
+        Assert.Equal("index out of bounds", exception.Message);
+    }
+
+    [Fact]
+    public void PartsConstructorOutOfOrderIndex()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(2, new int[] { 1, 0 }, new float[] { 1, 1 }));
+        Assert.Equal("index out of order", exception.Message);
+    }
+
+    [Fact]
+    public void PartsConstructorDuplicateIndex()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(1, new int[] { 0, 0 }, new float[] { 1, 1 }));
+        Assert.Equal("duplicate index", exception.Message);
+    }
+
+    [Fact]
+    public void PartsConstructorZeroValue()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(1, new int[] { 0 }, new float[] { 0 }));
+        Assert.Equal("zero value", exception.Message);
+    }
+
+    [Fact]
+    public void PartsConstructorNegativeDimensions()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(-1, new int[] { }, new float[] { }));
+        Assert.Equal("negative dimensions", exception.Message);
+    }
+
+    [Fact]
+    public void PartsConstructorDifferentLengths()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new SparseVector(6, new int[] { 0 }, new float[] { }));
+        Assert.Equal("indices and values must be the same length", exception.Message);
     }
 
     [Fact]
