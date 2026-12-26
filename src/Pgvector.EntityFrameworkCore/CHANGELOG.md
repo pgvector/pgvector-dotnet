@@ -1,3 +1,7 @@
+## 0.3.1 (unreleased)
+
+- Fixed issue with hot reload
+
 ## 0.3.0 (2025-12-20)
 
 - Improved type registration

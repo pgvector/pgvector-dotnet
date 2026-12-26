@@ -89,12 +89,12 @@ public class VectorDbFunctionsTranslatorPlugin : IMethodCallTranslatorPlugin
         {
             var vectorOperator = method switch
             {
-                _ when ReferenceEquals(method, _methodL2Distance) => "<->",
-                _ when ReferenceEquals(method, _methodMaxInnerProduct) => "<#>",
-                _ when ReferenceEquals(method, _methodCosineDistance) => "<=>",
-                _ when ReferenceEquals(method, _methodL1Distance) => "<+>",
-                _ when ReferenceEquals(method, _methodHammingDistance) => "<~>",
-                _ when ReferenceEquals(method, _methodJaccardDistance) => "<%>",
+                _ when Equals(method, _methodL2Distance) => "<->",
+                _ when Equals(method, _methodMaxInnerProduct) => "<#>",
+                _ when Equals(method, _methodCosineDistance) => "<=>",
+                _ when Equals(method, _methodL1Distance) => "<+>",
+                _ when Equals(method, _methodHammingDistance) => "<~>",
+                _ when Equals(method, _methodJaccardDistance) => "<%>",
                 _ => null
             };
 
