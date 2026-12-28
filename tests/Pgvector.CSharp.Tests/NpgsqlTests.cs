@@ -4,8 +4,7 @@ namespace Pgvector.Tests;
 
 public class NpgsqlTests
 {
-    [Fact]
-    public async Task Main()
+    public async Task<NpgsqlConnection> Setup()
     {
         var connString = "Host=localhost;Database=pgvector_dotnet_test";
 
@@ -31,6 +30,14 @@ public class NpgsqlTests
         {
             await cmd.ExecuteNonQueryAsync();
         }
+
+        return conn;
+    }
+
+    [Fact]
+    public async Task Main()
+    {
+        var conn = await Setup();
 
         await using (var cmd = new NpgsqlCommand("INSERT INTO items (embedding, half_embedding, binary_embedding, sparse_embedding) VALUES ($1, $2, $3, $4), ($5, $6, $7, $8), ($9, $10, $11, $12)", conn))
         {
@@ -103,27 +110,68 @@ public class NpgsqlTests
         {
             await cmd.ExecuteNonQueryAsync();
         }
+    }
 
-        await using (var writer = conn.BeginBinaryImport("COPY items (embedding) FROM STDIN WITH (FORMAT BINARY)"))
+    [Fact]
+    public async Task CopyBinary()
+    {
+        var conn = await Setup();
+
+        var embedding = new Vector(new float[] { 1, 1, 1 });
+        var halfEmbedding = new HalfVector(new Half[] { (Half)1, (Half)2, (Half)3 });
+        var sparseEmbedding = new SparseVector(new float[] { 1, 2, 3 });
+
+        using (var writer = conn.BeginBinaryImport("COPY items (embedding, half_embedding, sparse_embedding) FROM STDIN WITH (FORMAT BINARY)"))
         {
             writer.StartRow();
-            writer.Write(new Vector(new float[] { 1, 1, 1 }));
-
-            writer.StartRow();
-            writer.Write(new Vector(new float[] { 2, 2, 2 }));
-
-            writer.StartRow();
-            writer.Write(new Vector(new float[] { 1, 1, 2 }));
-
+            writer.Write(embedding);
+            writer.Write(halfEmbedding);
+            writer.Write(sparseEmbedding);
             writer.Complete();
         }
 
-        await using (var reader = await conn.BeginBinaryExportAsync("COPY (SELECT '{1:1,3:2}/4'::sparsevec) TO STDOUT (FORMAT BINARY)"))
+        using (var reader = conn.BeginBinaryExport("COPY items (embedding, half_embedding, sparse_embedding) TO STDOUT (FORMAT BINARY)"))
         {
-            Assert.Equal(1, await reader.StartRowAsync());
-            Assert.Equal(new SparseVector(new float[] { 1, 0, 2, 0 }), await reader.ReadAsync<SparseVector>());
+            Assert.Equal(3, reader.StartRow());
+            Assert.Equal(embedding, reader.Read<Vector>());
+            Assert.Equal(halfEmbedding, reader.Read<HalfVector>());
+            Assert.Equal(sparseEmbedding, reader.Read<SparseVector>());
+            Assert.Equal(-1, reader.StartRow());
+        }
+    }
+
+    [Fact]
+    public async Task CopyBinaryAsync()
+    {
+        var conn = await Setup();
+
+        var embedding = new Vector(new float[] { 1, 1, 1 });
+        var halfEmbedding = new HalfVector(new Half[] { (Half)1, (Half)2, (Half)3 });
+        var sparseEmbedding = new SparseVector(new float[] { 1, 2, 3 });
+
+        await using (var writer = await conn.BeginBinaryImportAsync("COPY items (embedding, half_embedding, sparse_embedding) FROM STDIN WITH (FORMAT BINARY)"))
+        {
+            await writer.StartRowAsync();
+            await writer.WriteAsync(embedding);
+            await writer.WriteAsync(halfEmbedding);
+            await writer.WriteAsync(sparseEmbedding);
+            await writer.CompleteAsync();
+        }
+
+        await using (var reader = await conn.BeginBinaryExportAsync("COPY items (embedding, half_embedding, sparse_embedding) TO STDOUT (FORMAT BINARY)"))
+        {
+            Assert.Equal(3, await reader.StartRowAsync());
+            Assert.Equal(embedding, await reader.ReadAsync<Vector>());
+            Assert.Equal(halfEmbedding, await reader.ReadAsync<HalfVector>());
+            Assert.Equal(sparseEmbedding, await reader.ReadAsync<SparseVector>());
             Assert.Equal(-1, await reader.StartRowAsync());
         }
+    }
+
+    [Fact]
+    public async Task VectorMaxDimensions()
+    {
+        var conn = await Setup();
 
         await using (var cmd = new NpgsqlCommand("SELECT $1", conn))
         {
@@ -136,6 +184,12 @@ public class NpgsqlTests
                 Assert.Equal(embedding, ((Vector)reader.GetValue(0)));
             }
         }
+    }
+
+    [Fact]
+    public async Task VectorTooManyDimensions()
+    {
+        var conn = await Setup();
 
         await using (var cmd = new NpgsqlCommand("SELECT $1", conn))
         {
