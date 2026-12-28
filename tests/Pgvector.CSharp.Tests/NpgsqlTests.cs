@@ -118,6 +118,13 @@ public class NpgsqlTests
             writer.Complete();
         }
 
+        await using (var reader = await conn.BeginBinaryExportAsync("COPY (SELECT '{1:1,3:2}/4'::sparsevec) TO STDOUT (FORMAT BINARY)"))
+        {
+            Assert.Equal(1, await reader.StartRowAsync());
+            Assert.Equal(new SparseVector(new float[] { 1, 0, 2, 0 }), await reader.ReadAsync<SparseVector>());
+            Assert.Equal(-1, await reader.StartRowAsync());
+        }
+
         await using (var cmd = new NpgsqlCommand("SELECT $1", conn))
         {
             var embedding = new Vector(new float[16000]);
