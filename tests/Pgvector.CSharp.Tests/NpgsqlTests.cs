@@ -4,41 +4,44 @@ namespace Pgvector.Tests;
 
 public class NpgsqlTests
 {
-    public async Task<NpgsqlConnection> Setup()
+    NpgsqlConnection conn;
+
+    public NpgsqlTests()
     {
         var connString = "Host=localhost;Database=pgvector_dotnet_test";
 
         var dataSourceBuilder = new NpgsqlDataSourceBuilder(connString);
         dataSourceBuilder.UseVector();
-        await using var dataSource = dataSourceBuilder.Build();
+        var dataSource = dataSourceBuilder.Build();
 
-        var conn = dataSource.OpenConnection();
+        conn = dataSource.OpenConnection();
 
-        await using (var cmd = new NpgsqlCommand("CREATE EXTENSION IF NOT EXISTS vector", conn))
+        using (var cmd = new NpgsqlCommand("CREATE EXTENSION IF NOT EXISTS vector", conn))
         {
-            await cmd.ExecuteNonQueryAsync();
+            cmd.ExecuteNonQuery();
         }
 
         conn.ReloadTypes();
 
-        await using (var cmd = new NpgsqlCommand("DROP TABLE IF EXISTS items", conn))
+        using (var cmd = new NpgsqlCommand("DROP TABLE IF EXISTS items", conn))
         {
-            await cmd.ExecuteNonQueryAsync();
+            cmd.ExecuteNonQuery();
         }
 
-        await using (var cmd = new NpgsqlCommand("CREATE TABLE items (id serial PRIMARY KEY, embedding vector(3), half_embedding halfvec(3), binary_embedding bit(3), sparse_embedding sparsevec(3))", conn))
+        using (var cmd = new NpgsqlCommand("CREATE TABLE items (id serial PRIMARY KEY, embedding vector(3), half_embedding halfvec(3), binary_embedding bit(3), sparse_embedding sparsevec(3))", conn))
         {
-            await cmd.ExecuteNonQueryAsync();
+            cmd.ExecuteNonQuery();
         }
+    }
 
-        return conn;
+    ~NpgsqlTests()
+    {
+        conn.Close();
     }
 
     [Fact]
     public async Task Main()
     {
-        var conn = await Setup();
-
         await using (var cmd = new NpgsqlCommand("INSERT INTO items (embedding, half_embedding, binary_embedding, sparse_embedding) VALUES ($1, $2, $3, $4), ($5, $6, $7, $8), ($9, $10, $11, $12)", conn))
         {
             var embedding1 = new Vector(new float[] { 1, 1, 1 });
@@ -115,8 +118,6 @@ public class NpgsqlTests
     [Fact]
     public async Task CopyBinary()
     {
-        var conn = await Setup();
-
         var embedding = new Vector(new float[] { 1, 1, 1 });
         var halfEmbedding = new HalfVector(new Half[] { (Half)1, (Half)2, (Half)3 });
         var sparseEmbedding = new SparseVector(new float[] { 1, 2, 3 });
@@ -143,8 +144,6 @@ public class NpgsqlTests
     [Fact]
     public async Task CopyBinaryAsync()
     {
-        var conn = await Setup();
-
         var embedding = new Vector(new float[] { 1, 1, 1 });
         var halfEmbedding = new HalfVector(new Half[] { (Half)1, (Half)2, (Half)3 });
         var sparseEmbedding = new SparseVector(new float[] { 1, 2, 3 });
@@ -171,8 +170,6 @@ public class NpgsqlTests
     [Fact]
     public async Task VectorMaxDimensions()
     {
-        var conn = await Setup();
-
         await using (var cmd = new NpgsqlCommand("SELECT $1", conn))
         {
             var embedding = new Vector(new float[16000]);
@@ -189,8 +186,6 @@ public class NpgsqlTests
     [Fact]
     public async Task VectorTooManyDimensions()
     {
-        var conn = await Setup();
-
         await using (var cmd = new NpgsqlCommand("SELECT $1", conn))
         {
             var embedding = new Vector(new float[65536]);
