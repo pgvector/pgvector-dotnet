@@ -42,9 +42,9 @@ public class SparsevecConverter : PgStreamingConverter<SparseVector>
         if (reader.ShouldBuffer(3 * sizeof(int)))
             await reader.BufferAsync(3 * sizeof(int), cancellationToken).ConfigureAwait(false);
 
-        var dim = reader.ReadInt16();
-        var nnz = reader.ReadInt16();
-        var unused = reader.ReadInt16();
+        var dim = reader.ReadInt32();
+        var nnz = reader.ReadInt32();
+        var unused = reader.ReadInt32();
         if (unused != 0)
             throw new InvalidCastException("expected unused to be 0");
 
