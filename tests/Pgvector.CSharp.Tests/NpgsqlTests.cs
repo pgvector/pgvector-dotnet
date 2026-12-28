@@ -116,7 +116,7 @@ public class NpgsqlTests
     }
 
     [Fact]
-    public async Task CopyBinary()
+    public void CopyBinary()
     {
         var embedding = new Vector(new float[] { 1, 1, 1 });
         var halfEmbedding = new HalfVector(new Half[] { (Half)1, (Half)2, (Half)3 });
@@ -168,29 +168,29 @@ public class NpgsqlTests
     }
 
     [Fact]
-    public async Task VectorMaxDimensions()
+    public void VectorMaxDimensions()
     {
-        await using (var cmd = new NpgsqlCommand("SELECT $1", conn))
+        using (var cmd = new NpgsqlCommand("SELECT $1", conn))
         {
             var embedding = new Vector(new float[16000]);
             cmd.Parameters.AddWithValue(embedding);
 
-            await using (var reader = await cmd.ExecuteReaderAsync())
+            using (var reader = cmd.ExecuteReader())
             {
-                await reader.ReadAsync();
+                reader.Read();
                 Assert.Equal(embedding, ((Vector)reader.GetValue(0)));
             }
         }
     }
 
     [Fact]
-    public async Task VectorTooManyDimensions()
+    public void VectorTooManyDimensions()
     {
-        await using (var cmd = new NpgsqlCommand("SELECT $1", conn))
+        using (var cmd = new NpgsqlCommand("SELECT $1", conn))
         {
             var embedding = new Vector(new float[65536]);
             cmd.Parameters.AddWithValue(embedding);
-            var exception = await Assert.ThrowsAsync<OverflowException>(() => cmd.ExecuteReaderAsync());
+            var exception = Assert.Throws<OverflowException>(() => cmd.ExecuteReader());
             Assert.Equal("Value was either too large or too small for a UInt16.", exception.Message);
         }
     }
