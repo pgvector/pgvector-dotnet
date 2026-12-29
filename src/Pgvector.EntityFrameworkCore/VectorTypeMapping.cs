@@ -23,4 +23,7 @@ public class VectorTypeMapping : RelationalTypeMapping
 
     protected override RelationalTypeMapping Clone(RelationalTypeMappingParameters parameters)
         => new VectorTypeMapping(parameters);
+
+    protected override string GenerateNonNullSqlLiteral(object value)
+        => $"{StringTypeMapping.Default.GenerateSqlLiteral(value.ToString())}::{StoreType}";
 }
