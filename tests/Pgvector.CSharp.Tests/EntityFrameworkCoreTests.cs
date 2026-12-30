@@ -199,6 +199,25 @@ public class EntityFrameworkCoreTests
     }
 
     [Theory]
+    [InlineData(typeof(Vector))]
+    [InlineData(typeof(HalfVector))]
+    [InlineData(typeof(SparseVector))]
+    public void CompiledModelMapping(Type type)
+    {
+        using var ctx = new ItemContext();
+        var source = ctx.GetService<IRelationalTypeMappingSource>();
+        var mapping = source.FindMapping(type, storeTypeName: null, size: 3)!;
+
+        // EF generates compiled mappings by cloning the mapping type's static Default.
+        var property = mapping.GetType().GetProperty("Default")!;
+        var original = (RelationalTypeMapping)property.GetValue(null)!;
+        var compiled = original.Clone(mappingInfo: new RelationalTypeMappingInfo(
+            storeTypeName: mapping.StoreType, size: 3, fixedLength: true));
+        Assert.Same(type, compiled.ClrType);
+        Assert.Equal(mapping.StoreType, compiled.StoreType);
+    }
+
+    [Theory]
     [InlineData("vector", typeof(Vector), null)]
     [InlineData("vector(3)", typeof(Vector), 3)]
     [InlineData("halfvec", typeof(HalfVector), null)]
