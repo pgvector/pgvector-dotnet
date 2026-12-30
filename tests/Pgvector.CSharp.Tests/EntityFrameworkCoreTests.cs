@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Pgvector.EntityFrameworkCore;
 using System.Collections;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq.Expressions;
 
 namespace Pgvector.Tests;
 
@@ -187,6 +188,22 @@ public class EntityFrameworkCoreTests
         Assert.Null(items[0].HalfEmbedding);
         Assert.Equal(new BitArray(new bool[] { false, false, false }), items[0].BinaryEmbedding!);
         Assert.Null(items[0].SparseEmbedding);
+    }
+
+    [Theory]
+    [InlineData("vector", "[1,-2.5,3]")]
+    [InlineData("halfvec", "[1,-2.5,3]")]
+    [InlineData("sparsevec", "{2:-2.5}/3")]
+    public void GenerateCodeLiteral(string storeType, string text)
+    {
+        using var ctx = new ItemContext();
+        var mapping = ctx.GetService<IRelationalTypeMappingSource>().FindMapping(storeType)!;
+        var value = Activator.CreateInstance(mapping.ClrType, text)!;
+
+        var literal = mapping.GenerateCodeLiteral(value);
+        var result = Expression.Lambda<Func<object>>(literal).Compile()();
+        Assert.IsType(mapping.ClrType, result);
+        Assert.Equal(text, result.ToString());
     }
 
     [Theory]
