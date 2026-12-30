@@ -13,7 +13,13 @@ public class SparsevecConverter : PgStreamingConverter<SparseVector>
             reader.Buffer(3 * sizeof(int));
 
         var dim = reader.ReadInt32();
+        if (dim < 0)
+            throw new InvalidCastException("negative dimensions");
+
         var nnz = reader.ReadInt32();
+        if (nnz < 0)
+            throw new InvalidCastException("negative number of elements");
+
         var unused = reader.ReadInt32();
         if (unused != 0)
             throw new InvalidCastException("expected unused to be 0");
@@ -43,7 +49,13 @@ public class SparsevecConverter : PgStreamingConverter<SparseVector>
             await reader.BufferAsync(3 * sizeof(int), cancellationToken).ConfigureAwait(false);
 
         var dim = reader.ReadInt32();
+        if (dim < 0)
+            throw new InvalidCastException("negative dimensions");
+
         var nnz = reader.ReadInt32();
+        if (nnz < 0)
+            throw new InvalidCastException("negative number of elements");
+
         var unused = reader.ReadInt32();
         if (unused != 0)
             throw new InvalidCastException("expected unused to be 0");
