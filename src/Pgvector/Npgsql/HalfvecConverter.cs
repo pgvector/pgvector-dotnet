@@ -14,8 +14,11 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
         if (reader.ShouldBuffer(2 * sizeof(ushort)))
             reader.Buffer(2 * sizeof(ushort));
 
-        var dim = reader.ReadUInt16();
-        var unused = reader.ReadUInt16();
+        var dim = reader.ReadInt16();
+        if (dim < 0)
+            throw new InvalidCastException("negative dimensions");
+
+        var unused = reader.ReadInt16();
         if (unused != 0)
             throw new InvalidCastException("expected unused to be 0");
 
@@ -35,8 +38,11 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
         if (reader.ShouldBuffer(2 * sizeof(ushort)))
             await reader.BufferAsync(2 * sizeof(ushort), cancellationToken).ConfigureAwait(false);
 
-        var dim = reader.ReadUInt16();
-        var unused = reader.ReadUInt16();
+        var dim = reader.ReadInt16();
+        if (dim < 0)
+            throw new InvalidCastException("negative dimensions");
+
+        var unused = reader.ReadInt16();
         if (unused != 0)
             throw new InvalidCastException("expected unused to be 0");
 
@@ -52,7 +58,7 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
     }
 
     public override Size GetSize(SizeContext context, HalfVector value, ref object? writeState)
-        => sizeof(ushort) * 2 + sizeof(ushort) * value.Memory.Length;
+        => sizeof(ushort) * 2 + sizeof(ushort) * Convert.ToInt16(value.Memory.Length);
 
     public override void Write(PgWriter writer, HalfVector value)
     {
@@ -61,8 +67,8 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
 
         var span = value.Memory.Span;
         var dim = span.Length;
-        writer.WriteUInt16(Convert.ToUInt16(dim));
-        writer.WriteUInt16(0);
+        writer.WriteInt16(Convert.ToInt16(dim));
+        writer.WriteInt16(0);
 
         for (int i = 0; i < dim; i++)
         {
@@ -80,8 +86,8 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
 
         var memory = value.Memory;
         var dim = memory.Length;
-        writer.WriteUInt16(Convert.ToUInt16(dim));
-        writer.WriteUInt16(0);
+        writer.WriteInt16(Convert.ToInt16(dim));
+        writer.WriteInt16(0);
 
         for (int i = 0; i < dim; i++)
         {

@@ -186,12 +186,18 @@ public class NpgsqlTests
     [Fact]
     public void VectorTooManyDimensions()
     {
-        using (var cmd = new NpgsqlCommand("SELECT $1", conn))
-        {
-            var embedding = new Vector(new float[65536]);
-            cmd.Parameters.AddWithValue(embedding);
-            var exception = Assert.Throws<OverflowException>(() => cmd.ExecuteReader());
-            Assert.Equal("Value was either too large or too small for a UInt16.", exception.Message);
-        }
+        var cmd = new NpgsqlCommand("SELECT $1", conn);
+        cmd.Parameters.AddWithValue(new Vector(new float[32768]));
+        var exception = Assert.Throws<InvalidCastException>(() => cmd.ExecuteReader());
+        Assert.Equal("Value was either too large or too small for an Int16.", exception.InnerException!.Message);
+    }
+
+    [Fact]
+    public void HalfVectorTooManyDimensions()
+    {
+        var cmd = new NpgsqlCommand("SELECT $1", conn);
+        cmd.Parameters.AddWithValue(new HalfVector(new Half[32768]));
+        var exception = Assert.Throws<InvalidCastException>(() => cmd.ExecuteReader());
+        Assert.Equal("Value was either too large or too small for an Int16.", exception.InnerException!.Message);
     }
 }
