@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Pgvector.EntityFrameworkCore;
 using System.Collections;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq.Expressions;
 
 namespace Pgvector.Tests;
 
@@ -129,6 +130,17 @@ public class EntityFrameworkCoreTests
         items = await ctx.Items.OrderBy(x => x.SparseEmbedding!.L1Distance(sparseEmbedding)).Take(5).ToListAsync();
         Assert.Equal(new int[] { 1, 3, 2 }, items.Select(v => v.Id).ToArray());
 
+        // inline vectors
+
+        items = await ctx.Items.OrderBy(x => x.Embedding!.L2Distance(new Vector("[1,1,1]"))).Take(5).ToListAsync();
+        Assert.Equal(new int[] { 1, 3, 2 }, items.Select(v => v.Id).ToArray());
+
+        items = await ctx.Items.OrderBy(x => x.HalfEmbedding!.L2Distance(new HalfVector("[1,1,1]"))).Take(5).ToListAsync();
+        Assert.Equal(new int[] { 1, 3, 2 }, items.Select(v => v.Id).ToArray());
+
+        items = await ctx.Items.OrderBy(x => x.SparseEmbedding!.L2Distance(new SparseVector("{1:1,2:1,3:1}/3"))).Take(5).ToListAsync();
+        Assert.Equal(new int[] { 1, 3, 2 }, items.Select(v => v.Id).ToArray());
+
         // bit distance functions
 
         var binaryEmbedding = new BitArray(new bool[] { true, false, true });
@@ -176,6 +188,22 @@ public class EntityFrameworkCoreTests
         Assert.Null(items[0].HalfEmbedding);
         Assert.Equal(new BitArray(new bool[] { false, false, false }), items[0].BinaryEmbedding!);
         Assert.Null(items[0].SparseEmbedding);
+    }
+
+    [Theory]
+    [InlineData("vector", "[1,-2.5,3]")]
+    [InlineData("halfvec", "[1,-2.5,3]")]
+    [InlineData("sparsevec", "{2:-2.5}/3")]
+    public void GenerateCodeLiteral(string storeType, string text)
+    {
+        using var ctx = new ItemContext();
+        var mapping = ctx.GetService<IRelationalTypeMappingSource>().FindMapping(storeType)!;
+        var value = Activator.CreateInstance(mapping.ClrType, text)!;
+
+        var literal = mapping.GenerateCodeLiteral(value);
+        var result = Expression.Lambda<Func<object>>(literal).Compile()();
+        Assert.IsType(mapping.ClrType, result);
+        Assert.Equal(text, result.ToString());
     }
 
     [Theory]
