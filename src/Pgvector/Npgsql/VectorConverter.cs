@@ -50,7 +50,7 @@ public class VectorConverter : PgStreamingConverter<Vector>
     }
 
     public override Size GetSize(SizeContext context, Vector value, ref object? writeState)
-        => sizeof(ushort) * 2 + sizeof(float) * value.Memory.Length;
+        => sizeof(ushort) * 2 + sizeof(float) * Convert.ToInt16(value.Memory.Length);
 
     public override void Write(PgWriter writer, Vector value)
     {
@@ -59,7 +59,7 @@ public class VectorConverter : PgStreamingConverter<Vector>
 
         var span = value.Memory.Span;
         var dim = span.Length;
-        writer.WriteUInt16(Convert.ToUInt16(dim));
+        writer.WriteInt16(Convert.ToInt16(dim));
         writer.WriteUInt16(0);
 
         for (int i = 0; i < dim; i++)
@@ -78,7 +78,7 @@ public class VectorConverter : PgStreamingConverter<Vector>
 
         var memory = value.Memory;
         var dim = memory.Length;
-        writer.WriteUInt16(Convert.ToUInt16(dim));
+        writer.WriteInt16(Convert.ToInt16(dim));
         writer.WriteUInt16(0);
 
         for (int i = 0; i < dim; i++)

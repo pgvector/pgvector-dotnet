@@ -183,15 +183,33 @@ public class NpgsqlTests
         }
     }
 
-    [Fact]
-    public void VectorTooManyDimensions()
+    [Theory]
+    [InlineData(32768)]
+    [InlineData(65536)]
+    public void VectorTooManyDimensions(int dimensions)
     {
-        using (var cmd = new NpgsqlCommand("SELECT $1", conn))
-        {
-            var embedding = new Vector(new float[65536]);
-            cmd.Parameters.AddWithValue(embedding);
-            var exception = Assert.Throws<OverflowException>(() => cmd.ExecuteReader());
-            Assert.Equal("Value was either too large or too small for a UInt16.", exception.Message);
-        }
+        using var transaction = conn.BeginTransaction();
+        using var cmd = new NpgsqlCommand("SELECT $1", conn);
+        cmd.Parameters.AddWithValue(new Vector(new float[dimensions]));
+        var exception = Assert.Throws<InvalidCastException>(() => cmd.ExecuteReader());
+        Assert.IsType<OverflowException>(exception.InnerException);
+
+        using var check = new NpgsqlCommand("SELECT 1", conn);
+        Assert.Equal(1, check.ExecuteScalar());
+    }
+
+    [Theory]
+    [InlineData(32768)]
+    [InlineData(65536)]
+    public async Task HalfVectorTooManyDimensions(int dimensions)
+    {
+        await using var transaction = await conn.BeginTransactionAsync();
+        await using var cmd = new NpgsqlCommand("SELECT $1", conn);
+        cmd.Parameters.AddWithValue(new HalfVector(new Half[dimensions]));
+        var exception = await Assert.ThrowsAsync<InvalidCastException>(() => cmd.ExecuteReaderAsync());
+        Assert.IsType<OverflowException>(exception.InnerException);
+
+        await using var check = new NpgsqlCommand("SELECT 1", conn);
+        Assert.Equal(1, await check.ExecuteScalarAsync());
     }
 }

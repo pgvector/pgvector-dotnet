@@ -52,7 +52,7 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
     }
 
     public override Size GetSize(SizeContext context, HalfVector value, ref object? writeState)
-        => sizeof(ushort) * 2 + sizeof(ushort) * value.Memory.Length;
+        => sizeof(ushort) * 2 + sizeof(ushort) * Convert.ToInt16(value.Memory.Length);
 
     public override void Write(PgWriter writer, HalfVector value)
     {
@@ -61,7 +61,7 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
 
         var span = value.Memory.Span;
         var dim = span.Length;
-        writer.WriteUInt16(Convert.ToUInt16(dim));
+        writer.WriteInt16(Convert.ToInt16(dim));
         writer.WriteUInt16(0);
 
         for (int i = 0; i < dim; i++)
@@ -80,7 +80,7 @@ public class HalfvecConverter : PgStreamingConverter<HalfVector>
 
         var memory = value.Memory;
         var dim = memory.Length;
-        writer.WriteUInt16(Convert.ToUInt16(dim));
+        writer.WriteInt16(Convert.ToInt16(dim));
         writer.WriteUInt16(0);
 
         for (int i = 0; i < dim; i++)
