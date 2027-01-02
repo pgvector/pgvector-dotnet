@@ -207,6 +207,9 @@ public class EntityFrameworkCoreTests
     [InlineData("bit(3)", typeof(BitArray), 3)]
     [InlineData("sparsevec", typeof(SparseVector), null)]
     [InlineData("sparsevec(3)", typeof(SparseVector), 3)]
+    [InlineData("extensions.vector(3)", typeof(Vector), 3)]
+    [InlineData("extensions.halfvec", typeof(HalfVector), null)]
+    [InlineData("\"my.extensions\".sparsevec(3)", typeof(SparseVector), 3)]
     public void ByClrType(string storeType, Type expectedType, int? expectedSize)
     {
         using var ctx = new ItemContext();

@@ -9,7 +9,11 @@ public class VectorTypeMappingSourcePlugin : IRelationalTypeMappingSourcePlugin
         // for scaffolding
         if (mappingInfo.ClrType == null)
         {
-            return (mappingInfo.StoreTypeNameBase ?? mappingInfo.StoreTypeName) switch
+            var name = mappingInfo.StoreTypeNameBase ?? mappingInfo.StoreTypeName;
+            if (name != null)
+                name = name[(name.LastIndexOf('.') + 1)..];
+
+            return name switch
             {
                 "vector" => new VectorTypeMapping(mappingInfo.StoreTypeName ?? "vector", typeof(Vector), mappingInfo.Size),
                 "halfvec" => new VectorTypeMapping(mappingInfo.StoreTypeName ?? "halfvec", typeof(HalfVector), mappingInfo.Size),
